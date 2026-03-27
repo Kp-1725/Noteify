@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /notes/{noteId} {
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow read: if true;
+      allow delete: if (request.auth != null
+        && resource.data.ownerUid == request.auth.uid)
+        || resource.data.oneTimeView == true;
+      allow update: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /note_events/{eventId} {
+      allow create: if true;
+      allow read: if true;
+      allow update, delete: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow create: if request.resource.data.ownerUid is string;
+      allow read: if request.auth != null
+        && request.auth.uid == resource.data.ownerUid;
+      allow update, delete: if false;
+    }
+  }
+}
